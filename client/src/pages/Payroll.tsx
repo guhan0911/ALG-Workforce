@@ -6,26 +6,42 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Printer, RefreshCw } from "lucide-react";
+import { Printer, RefreshCw, Download, FileText } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Payroll() {
   const { workers } = useStore();
+  const { toast } = useToast();
   const [selectedWorkerId, setSelectedWorkerId] = useState<string>("");
   const [allowance, setAllowance] = useState<number>(0);
   const [overtime, setOvertime] = useState<number>(0);
+  const [periodStart, setPeriodStart] = useState<string>("01/12/2025");
+  const [periodEnd, setPeriodEnd] = useState<string>("31/12/2025");
   const [showPreview, setShowPreview] = useState(false);
 
   const selectedWorker = workers.find(w => w.id === selectedWorkerId);
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
-    // Basic print triggering using CSS @media print
+    window.print();
+  };
+
+  const handleDownload = () => {
+    toast({
+      title: "Generating PDF...",
+      description: "Preparing your payslip for download.",
+    });
+    // In a real app we'd use html2canvas + jsPDF, for mockup we use print to PDF
     window.print();
   };
 
   const handleGenerate = () => {
     if (selectedWorker) {
       setShowPreview(true);
+      toast({
+        title: "Preview Generated",
+        description: `Payslip for ${selectedWorker.fullName} is ready.`,
+      });
     }
   };
 
@@ -44,7 +60,7 @@ export default function Payroll() {
           <Card className="border-l-4 border-l-primary shadow-md">
             <CardHeader>
               <CardTitle>Generate Payslip</CardTitle>
-              <CardDescription>Select an employee and enter variable pay details.</CardDescription>
+              <CardDescription>Enter payroll details for this month.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -63,41 +79,50 @@ export default function Payroll() {
                 </Select>
               </div>
 
-              {selectedWorker && (
-                <div className="p-4 bg-muted/50 rounded-md space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Role:</span>
-                    <span className="font-medium">{selectedWorker.role}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Basic Pay:</span>
-                    <span className="font-medium">${selectedWorker.monthlySalary.toFixed(2)}</span>
-                  </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="start">Period Start</Label>
+                  <Input 
+                    id="start" 
+                    value={periodStart} 
+                    onChange={(e) => setPeriodStart(e.target.value)}
+                    placeholder="DD/MM/YYYY"
+                  />
                 </div>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="allowance">Allowance ($)</Label>
-                <Input 
-                  id="allowance" 
-                  type="number" 
-                  min="0" 
-                  step="0.01"
-                  value={allowance} 
-                  onChange={(e) => setAllowance(Number(e.target.value))} 
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="end">Period End</Label>
+                  <Input 
+                    id="end" 
+                    value={periodEnd} 
+                    onChange={(e) => setPeriodEnd(e.target.value)}
+                    placeholder="DD/MM/YYYY"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="overtime">Overtime ($)</Label>
-                <Input 
-                  id="overtime" 
-                  type="number" 
-                  min="0" 
-                  step="0.01"
-                  value={overtime} 
-                  onChange={(e) => setOvertime(Number(e.target.value))} 
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="allowance">Allowance ($)</Label>
+                  <Input 
+                    id="allowance" 
+                    type="number" 
+                    min="0" 
+                    step="0.01"
+                    value={allowance} 
+                    onChange={(e) => setAllowance(Number(e.target.value))} 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="overtime">Overtime ($)</Label>
+                  <Input 
+                    id="overtime" 
+                    type="number" 
+                    min="0" 
+                    step="0.01"
+                    value={overtime} 
+                    onChange={(e) => setOvertime(Number(e.target.value))} 
+                  />
+                </div>
               </div>
 
               <div className="pt-4 flex flex-col gap-3">
@@ -106,23 +131,17 @@ export default function Payroll() {
                   Generate Preview
                 </Button>
                 {showPreview && (
-                  <Button variant="outline" onClick={handlePrint} className="w-full">
-                    <Printer className="w-4 h-4 mr-2" />
-                    Print Payslip
-                  </Button>
+                  <>
+                    <Button variant="default" onClick={handleDownload} className="w-full bg-green-600 hover:bg-green-700">
+                      <Download className="w-4 h-4 mr-2" />
+                      Download Payslip
+                    </Button>
+                    <Button variant="outline" onClick={handlePrint} className="w-full">
+                      <Printer className="w-4 h-4 mr-2" />
+                      Print Payslip
+                    </Button>
+                  </>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-primary/5 border-primary/20">
-            <CardContent className="pt-6">
-              <div className="text-center space-y-2">
-                <h3 className="font-medium text-primary">Need Help?</h3>
-                <p className="text-xs text-muted-foreground">
-                  Ensure all variable pay components are entered correctly before generating. 
-                  Net pay is calculated automatically.
-                </p>
               </div>
             </CardContent>
           </Card>
@@ -135,20 +154,21 @@ export default function Payroll() {
               <div className="mb-4 flex items-center justify-between no-print">
                  <h3 className="font-semibold text-lg">Payslip Preview</h3>
                  <span className="text-xs text-muted-foreground uppercase tracking-wider bg-secondary px-2 py-1 rounded">
-                   Ready to Print
+                   Ready to Export
                  </span>
               </div>
               
               {/* This wrapper is what gets printed */}
-              <div className="overflow-auto bg-gray-500/10 p-4 rounded-xl border border-dashed border-gray-300 print:p-0 print:bg-white print:border-none print:m-0">
-                 <div className="transform scale-[0.9] origin-top-left print:scale-100 print:transform-none bg-white shadow-2xl print:shadow-none mx-auto print:mx-0">
+              <div className="overflow-auto bg-gray-500/10 p-8 rounded-xl border border-dashed border-gray-300 print:p-0 print:bg-white print:border-none print:m-0">
+                 <div className="transform scale-[0.85] origin-top-left lg:origin-top print:scale-100 print:transform-none bg-white shadow-2xl print:shadow-none mx-auto print:mx-0">
                     <PayslipTemplate 
                       ref={printRef}
                       worker={selectedWorker}
                       basicPay={selectedWorker.monthlySalary}
                       allowance={allowance}
                       overtime={overtime}
-                      dateGenerated={new Date().toISOString()}
+                      payrollPeriodStart={periodStart}
+                      payrollPeriodEnd={periodEnd}
                     />
                  </div>
               </div>
@@ -165,37 +185,12 @@ export default function Payroll() {
       <style>{`
         @media print {
           .no-print { display: none !important; }
-          body { background: white; }
-          .print-area { display: block !important; }
-          /* Reset layout margins for printing */
-          main { margin: 0; padding: 0; }
-          aside { display: none; }
+          body { background: white; margin: 0; padding: 0; }
+          .print-area { display: block !important; width: 100%; }
+          main { margin: 0 !important; padding: 0 !important; }
+          aside { display: none !important; }
         }
       `}</style>
     </div>
   );
-}
-
-// Helper icon
-function FileText(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-      <path d="M10 9H8" />
-      <path d="M16 13H8" />
-      <path d="M16 17H8" />
-    </svg>
-  )
 }
