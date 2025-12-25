@@ -208,23 +208,41 @@ export default function Payroll() {
       <style>{`
         @media print {
           /* Hide everything except the print area */
-          body * { visibility: hidden !important; }
-          #print-area, #print-area * { visibility: visible !important; }
+          html, body {
+            height: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          body * { 
+            visibility: hidden !important; 
+          }
+          #print-area, #print-area * { 
+            visibility: visible !important; 
+          }
           #print-area { 
-            position: fixed !important; 
+            position: absolute !important; 
             left: 0 !important; 
             top: 0 !important; 
             width: 210mm !important;
-            height: 297mm !important;
+            min-height: 297mm !important;
             margin: 0 !important;
-            padding: 20mm !important;
-            visibility: visible !important;
+            padding: 10mm !important;
             background: white !important;
             z-index: 9999 !important;
+            visibility: visible !important;
+            display: block !important;
           }
           /* Hide browser headers/footers */
-          @page { size: A4; margin: 0; }
-          .no-print { display: none !important; }
+          @page { 
+            size: A4; 
+            margin: 0; 
+          }
+          .no-print { 
+            display: none !important; 
+          }
         }
       `}</style>
     </div>
