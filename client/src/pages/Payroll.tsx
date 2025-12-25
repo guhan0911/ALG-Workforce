@@ -30,8 +30,8 @@ export default function Payroll() {
 
   const handleDownload = () => {
     toast({
-      title: "Generating PDF...",
-      description: "Preparing your payslip for download.",
+      title: "Opening Print Dialog",
+      description: "Please select 'Save as PDF' in the destination.",
     });
     window.print();
   };
@@ -211,16 +211,19 @@ export default function Payroll() {
           body * { visibility: hidden !important; }
           #print-area, #print-area * { visibility: visible !important; }
           #print-area { 
-            position: absolute !important; 
+            position: fixed !important; 
             left: 0 !important; 
             top: 0 !important; 
             width: 210mm !important;
+            height: 297mm !important;
             margin: 0 !important;
-            padding: 12mm !important;
+            padding: 20mm !important;
             visibility: visible !important;
+            background: white !important;
+            z-index: 9999 !important;
           }
           /* Hide browser headers/footers */
-          @page { size: auto; margin: 0; }
+          @page { size: A4; margin: 0; }
           .no-print { display: none !important; }
         }
       `}</style>
