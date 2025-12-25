@@ -17,6 +17,8 @@ export default function Payroll() {
   const [overtime, setOvertime] = useState<number>(0);
   const [periodStart, setPeriodStart] = useState<string>("01/12/2025");
   const [periodEnd, setPeriodEnd] = useState<string>("31/12/2025");
+  const [payslipDate, setPayslipDate] = useState<string>("05/01/2026");
+  const [distributionDate, setDistributionDate] = useState<string>("05/01/2026");
   const [showPreview, setShowPreview] = useState(false);
 
   const selectedWorker = workers.find(w => w.id === selectedWorkerId);
@@ -31,7 +33,6 @@ export default function Payroll() {
       title: "Generating PDF...",
       description: "Preparing your payslip for download.",
     });
-    // In a real app we'd use html2canvas + jsPDF, for mockup we use print to PDF
     window.print();
   };
 
@@ -102,6 +103,27 @@ export default function Payroll() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
+                  <Label htmlFor="payslipDate">Payslip Date</Label>
+                  <Input 
+                    id="payslipDate" 
+                    value={payslipDate} 
+                    onChange={(e) => setPayslipDate(e.target.value)}
+                    placeholder="DD/MM/YYYY"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="distDate">Distribution Date</Label>
+                  <Input 
+                    id="distDate" 
+                    value={distributionDate} 
+                    onChange={(e) => setDistributionDate(e.target.value)}
+                    placeholder="DD/MM/YYYY"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
                   <Label htmlFor="allowance">Allowance ($)</Label>
                   <Input 
                     id="allowance" 
@@ -158,7 +180,6 @@ export default function Payroll() {
                  </span>
               </div>
               
-              {/* This wrapper is what gets printed */}
               <div className="overflow-auto bg-gray-500/10 p-8 rounded-xl border border-dashed border-gray-300 print:p-0 print:bg-white print:border-none print:m-0">
                  <div className="transform scale-[0.85] origin-top-left lg:origin-top print:scale-100 print:transform-none bg-white shadow-2xl print:shadow-none mx-auto print:mx-0">
                     <PayslipTemplate 
@@ -169,6 +190,8 @@ export default function Payroll() {
                       overtime={overtime}
                       payrollPeriodStart={periodStart}
                       payrollPeriodEnd={periodEnd}
+                      salaryDistributionDate={distributionDate}
+                      payslipDate={payslipDate}
                     />
                  </div>
               </div>

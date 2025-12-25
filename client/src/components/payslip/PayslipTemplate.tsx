@@ -10,6 +10,8 @@ interface PayslipTemplateProps {
   overtime: number;
   payrollPeriodStart: string;
   payrollPeriodEnd: string;
+  salaryDistributionDate: string;
+  payslipDate: string;
 }
 
 const toWords = new ToWords({
@@ -33,21 +35,21 @@ const toWords = new ToWords({
 });
 
 export const PayslipTemplate = React.forwardRef<HTMLDivElement, PayslipTemplateProps>(
-  ({ worker, basicPay, allowance, overtime, payrollPeriodStart, payrollPeriodEnd }, ref) => {
+  ({ worker, basicPay, allowance, overtime, payrollPeriodStart, payrollPeriodEnd, salaryDistributionDate, payslipDate }, ref) => {
     const netPay = basicPay + allowance + overtime;
     const netPayInWords = toWords.convert(netPay, { currency: true });
     
     // Parse the start date for the header title
-    const periodDate = new Date(payrollPeriodStart);
-    const monthYear = isNaN(periodDate.getTime()) ? "NOVEMBER 2025" : format(periodDate, 'MMMM yyyy').toUpperCase();
+    const periodDate = new Date(payrollPeriodStart.split('/').reverse().join('-'));
+    const monthYear = isNaN(periodDate.getTime()) ? "DECEMBER 2025" : format(periodDate, 'MMMM yyyy').toUpperCase();
 
     return (
-      <div ref={ref} className="bg-white p-16 max-w-[210mm] min-h-[297mm] mx-auto border shadow-sm text-sm font-sans" id="print-area">
-        {/* Header based on user correction */}
-        <div className="text-center mb-12">
-          <h1 className="text-2xl font-bold uppercase tracking-[0.2em] text-black mb-1">ALG ELECTRICAL PTE. LTD.</h1>
-          <p className="font-semibold text-gray-800 text-sm tracking-wide">UEN: 201612435G</p>
-          <p className="text-gray-600 text-xs mt-1">
+      <div ref={ref} className="bg-white p-12 w-[210mm] min-h-[297mm] mx-auto border shadow-sm text-[13px] font-sans" id="print-area">
+        {/* Header - Single Line focus */}
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold uppercase tracking-[0.15em] text-black whitespace-nowrap">ALG ELECTRICAL PTE. LTD.</h1>
+          <p className="font-semibold text-gray-800 text-sm mt-1">UEN: 201612435G</p>
+          <p className="text-gray-600 text-xs mt-1 whitespace-nowrap">
             10 JALAN BESAR, #15-01 SIMILAR TOWER, SINGAPORE 208787
           </p>
           <p className="text-gray-600 text-xs">
@@ -55,100 +57,98 @@ export const PayslipTemplate = React.forwardRef<HTMLDivElement, PayslipTemplateP
           </p>
         </div>
 
-        <div className="text-center mb-10 border-y-2 border-gray-900 py-4">
-          <h2 className="text-base font-black uppercase tracking-[0.15em]">
+        <div className="text-center mb-8 border-y-2 border-black py-3">
+          <h2 className="text-base font-bold uppercase tracking-widest">
             SALARY ADVICE FOR THE MONTH OF {monthYear}
           </h2>
         </div>
 
-        {/* Employee Details Grid */}
-        <div className="grid grid-cols-2 gap-x-16 gap-y-5 mb-12 text-[14px]">
-          <div className="space-y-3">
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Employee No:</span>
-              <span className="font-semibold">{worker.employeeNo}</span>
+        {/* Employee Details Grid - Single Line focus */}
+        <div className="grid grid-cols-2 gap-x-12 gap-y-3 mb-8">
+          <div className="space-y-2">
+            <div className="flex whitespace-nowrap">
+              <span className="w-32 font-semibold">Employee No:</span>
+              <span>{worker.employeeNo}</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Name:</span>
-              <span className="font-semibold">{worker.fullName}</span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-32 font-semibold">Name:</span>
+              <span className="font-bold">{worker.fullName}</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">FIN:</span>
-              <span className="font-semibold">{worker.finNumber}</span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-32 font-semibold">FIN:</span>
+              <span>{worker.finNumber}</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Position:</span>
-              <span className="font-semibold">{worker.role}</span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-32 font-semibold">Position:</span>
+              <span>{worker.role}</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Date Joined:</span>
-              <span className="font-semibold">{worker.dateJoined ? format(new Date(worker.dateJoined), 'dd/MM/yyyy') : '-'}</span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-32 font-semibold">Date Joined:</span>
+              <span>{worker.dateJoined ? format(new Date(worker.dateJoined), 'dd/MM/yyyy') : '-'}</span>
             </div>
           </div>
-          <div className="space-y-3">
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Date:</span>
-              <span className="font-semibold">{format(new Date(), 'dd/MM/yyyy')}</span>
+          <div className="space-y-2">
+            <div className="flex whitespace-nowrap">
+              <span className="w-40 font-semibold">Date:</span>
+              <span>{payslipDate}</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Pay mode:</span>
-              <span className="font-semibold">Bank Transfer</span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-40 font-semibold">Pay mode:</span>
+              <span>Bank Transfer</span>
             </div>
-            <div className="flex border-b border-gray-100 pb-1">
-              <span className="w-40 font-bold text-gray-500 uppercase text-[11px]">Payroll Period:</span>
-              <span className="font-semibold">
-                {payrollPeriodStart} to {payrollPeriodEnd}
-              </span>
+            <div className="flex whitespace-nowrap">
+              <span className="w-40 font-semibold">Payroll Period:</span>
+              <span>{payrollPeriodStart} to {payrollPeriodEnd}</span>
             </div>
           </div>
         </div>
 
-        <div className="mb-10">
-          <p className="font-bold text-gray-800">Salary Distribution Date: {format(new Date(), 'dd/MM/yyyy')}</p>
+        <div className="mb-8">
+          <p className="font-bold">Salary Distribution Date: {salaryDistributionDate}</p>
         </div>
 
-        {/* Earnings Table */}
-        <div className="mb-12">
-          <div className="flex justify-between items-center border-b-2 border-gray-900 pb-3 mb-6">
-            <span className="font-black uppercase text-xs tracking-widest">Description</span>
-            <span className="font-black uppercase text-xs tracking-widest">Amount</span>
+        {/* Earnings Table - Boxed and Neat */}
+        <div className="mb-10 border-2 border-black">
+          <div className="flex justify-between items-center bg-gray-50 border-b-2 border-black px-4 py-2">
+            <span className="font-bold uppercase text-xs">Description</span>
+            <span className="font-bold uppercase text-xs">Amount ($)</span>
           </div>
           
-          <div className="space-y-8">
-            <div className="flex justify-between items-center text-lg">
-              <span className="text-gray-800 font-medium">Basic Pay</span>
-              <span className="font-mono font-bold text-right w-32">${basicPay.toFixed(2)}</span>
+          <div className="divide-y divide-gray-200">
+            <div className="flex justify-between items-center px-4 py-3">
+              <span className="font-medium text-gray-700">Basic Pay</span>
+              <span className="font-mono font-bold">${basicPay.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between items-center text-lg">
-              <span className="text-gray-800 font-medium">Allowance</span>
-              <span className="font-mono font-bold text-right w-32">${allowance.toFixed(2)}</span>
+            <div className="flex justify-between items-center px-4 py-3">
+              <span className="font-medium text-gray-700">Allowance</span>
+              <span className="font-mono font-bold">${allowance.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between items-center text-lg">
-              <span className="text-gray-800 font-medium">Overtime</span>
-              <span className="font-mono font-bold text-right w-32">${overtime.toFixed(2)}</span>
+            <div className="flex justify-between items-center px-4 py-3">
+              <span className="font-medium text-gray-700">Overtime</span>
+              <span className="font-mono font-bold">${overtime.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between items-center pt-6 border-t-2 border-gray-200">
-              <span className="font-black text-xl uppercase tracking-tighter">Net Pay</span>
-              <span className="font-black font-mono text-2xl text-right w-40 border-b-4 border-gray-900 pb-1">
+            <div className="flex justify-between items-center px-4 py-4 bg-gray-50 border-t-2 border-black">
+              <span className="font-black text-base uppercase">Net Pay</span>
+              <span className="font-black font-mono text-xl">
                 ${netPay.toFixed(2)}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mb-24">
-          <span className="text-lg font-bold italic text-gray-700">{netPayInWords} only</span>
+        <div className="mb-16">
+          <span className="text-sm font-bold italic">{netPayInWords} only</span>
         </div>
 
-        {/* Signature */}
-        <div className="flex justify-end mb-20">
-           <div className="text-center w-80">
-             <div className="h-[2px] bg-gray-900 mb-3"></div>
-             <p className="text-sm font-black uppercase tracking-widest">Employee Signature</p>
+        {/* Signature - Bottom Right Corner Small */}
+        <div className="flex justify-end pr-4">
+           <div className="text-center w-48">
+             <div className="h-px bg-gray-400 mb-1"></div>
+             <p className="text-[10px] font-bold uppercase text-gray-500">Employee Signature</p>
            </div>
         </div>
         
-        <div className="text-center text-xs font-bold text-gray-400 mt-auto pt-10">
+        <div className="text-center text-[10px] text-gray-400 mt-20">
           Generated by ALG Electrical Payroll System
         </div>
       </div>
