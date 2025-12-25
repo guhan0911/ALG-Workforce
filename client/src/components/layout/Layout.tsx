@@ -82,22 +82,20 @@ export default function Layout({ children }: LayoutProps) {
         <SidebarContent />
       </aside>
 
-      {/* Mobile Sidebar */}
-      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
-        <SheetContent side="left" className="p-0 bg-sidebar border-sidebar-border w-64">
-          <SidebarContent />
-        </SheetContent>
-      </Sheet>
-
       {/* Main Content */}
       <main className="flex-1 md:ml-64 flex flex-col min-h-screen transition-all duration-300 ease-in-out">
         <header className="h-16 border-b bg-card flex items-center justify-between px-6 sticky top-0 z-40 shadow-sm/50 backdrop-blur-sm bg-card/80">
           <div className="flex items-center gap-4">
-             <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" onClick={() => setIsMobileOpen(true)}>
-                <Menu className="w-5 h-5" />
-              </Button>
-            </SheetTrigger>
+             <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+               <SheetTrigger asChild className="md:hidden">
+                <Button variant="ghost" size="icon">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 bg-sidebar border-sidebar-border w-64">
+                <SidebarContent />
+              </SheetContent>
+            </Sheet>
             <h1 className="text-xl font-heading font-semibold text-foreground">
               {NAV_ITEMS.find(i => i.href === location)?.label || "Dashboard"}
             </h1>
