@@ -20,7 +20,7 @@ const toWords = new ToWords({
     currency: true,
     ignoreDecimal: false,
     ignoreZeroCurrency: false,
-    doNotAddOnly: false,
+    doNotAddOnly: true, // Crucial: prevented "only only"
     currencyOptions: {
       name: 'Dollar',
       plural: 'Dollars',
@@ -44,7 +44,7 @@ export const PayslipTemplate = React.forwardRef<HTMLDivElement, PayslipTemplateP
     const monthYear = isNaN(periodDate.getTime()) ? "DECEMBER 2025" : format(periodDate, 'MMMM yyyy').toUpperCase();
 
     return (
-      <div ref={ref} className="bg-white p-12 w-[210mm] min-h-[297mm] mx-auto border shadow-sm text-[13px] font-sans" id="print-area">
+      <div ref={ref} className="bg-white p-12 w-[210mm] min-h-[297mm] mx-auto text-[13px] font-sans relative" id="print-area">
         {/* Header - Single Line focus */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold uppercase tracking-[0.15em] text-black whitespace-nowrap">ALG ELECTRICAL PTE. LTD.</h1>
@@ -137,7 +137,7 @@ export const PayslipTemplate = React.forwardRef<HTMLDivElement, PayslipTemplateP
         </div>
 
         <div className="mb-16">
-          <span className="text-sm font-bold italic">{netPayInWords} only</span>
+          <span className="text-sm font-bold italic">{netPayInWords} Only</span>
         </div>
 
         {/* Signature - Bottom Right Corner Small */}
