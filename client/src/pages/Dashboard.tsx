@@ -10,8 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Plus, Search, UserPlus, Users } from "lucide-react";
+import { Plus, Search, UserPlus, Users, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Worker } from "@/lib/types";
 
 const workerSchema = z.object({
   employeeNo: z.string().min(1, "Employee number is required"),
@@ -24,8 +25,9 @@ const workerSchema = z.object({
 });
 
 export default function Dashboard() {
-  const { workers, addWorker } = useStore();
+  const { workers, addWorker, updateWorker } = useStore();
   const [isOpen, setIsOpen] = useState(false);
+  const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof workerSchema>>({
@@ -42,13 +44,30 @@ export default function Dashboard() {
   });
 
   const onSubmit = (values: z.infer<typeof workerSchema>) => {
-    addWorker(values);
+    if (editingWorker) {
+      updateWorker({ ...values, id: editingWorker.id });
+      toast({ title: "Worker Updated", description: `${values.fullName}'s profile has been updated.` });
+    } else {
+      addWorker(values);
+      toast({ title: "Worker Added", description: `${values.fullName} has been added to the system.` });
+    }
     setIsOpen(false);
+    setEditingWorker(null);
     form.reset();
-    toast({
-      title: "Worker Added",
-      description: `${values.fullName} has been added to the system.`,
+  };
+
+  const handleEdit = (worker: Worker) => {
+    setEditingWorker(worker);
+    form.reset({
+      employeeNo: worker.employeeNo,
+      fullName: worker.fullName,
+      role: worker.role,
+      department: worker.department,
+      monthlySalary: worker.monthlySalary,
+      finNumber: worker.finNumber,
+      dateJoined: worker.dateJoined,
     });
+    setIsOpen(true);
   };
 
   return (
@@ -59,7 +78,7 @@ export default function Dashboard() {
           <p className="text-muted-foreground">Manage your workforce database.</p>
         </div>
         
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog open={isOpen} onOpenChange={(v) => { setIsOpen(v); if (!v) setEditingWorker(null); }}>
           <DialogTrigger asChild>
             <Button className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20">
               <UserPlus className="w-4 h-4 mr-2" />
@@ -68,9 +87,9 @@ export default function Dashboard() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>Add New Worker</DialogTitle>
+              <DialogTitle>{editingWorker ? 'Edit Worker Profile' : 'Add New Worker'}</DialogTitle>
               <DialogDescription>
-                Enter the details of the new employee. Click save when you're done.
+                {editingWorker ? 'Update the details for this employee.' : 'Enter the details of the new employee.'}
               </DialogDescription>
             </DialogHeader>
             
@@ -84,7 +103,7 @@ export default function Dashboard() {
                       <FormItem>
                         <FormLabel>Employee No.</FormLabel>
                         <FormControl>
-                          <Input placeholder="EMP..." {...field} />
+                          <Input placeholder="1, 2, 3..." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -97,7 +116,7 @@ export default function Dashboard() {
                       <FormItem>
                         <FormLabel>FIN / ID No.</FormLabel>
                         <FormControl>
-                          <Input placeholder="S1234..." {...field} />
+                          <Input placeholder="G26..." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -125,9 +144,9 @@ export default function Dashboard() {
                     name="role"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Job Title</FormLabel>
+                        <FormLabel>Job Title / Position</FormLabel>
                         <FormControl>
-                          <Input placeholder="Electrician" {...field} />
+                          <Input placeholder="Supervisor" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -154,7 +173,7 @@ export default function Dashboard() {
                     name="monthlySalary"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Basic Monthly Salary ($)</FormLabel>
+                        <FormLabel>Monthly Salary ($)</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.01" {...field} />
                         </FormControl>
@@ -179,7 +198,7 @@ export default function Dashboard() {
 
                 <div className="pt-4 flex justify-end gap-2">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-                  <Button type="submit">Save Worker</Button>
+                  <Button type="submit">{editingWorker ? 'Update Profile' : 'Save Worker'}</Button>
                 </div>
               </form>
             </Form>
@@ -187,64 +206,23 @@ export default function Dashboard() {
         </Dialog>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Employees</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{workers.length}</div>
-            <p className="text-xs text-muted-foreground">+2 from last month</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Departments</CardTitle>
-            <Plus className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{new Set(workers.map(w => w.department)).size}</div>
-            <p className="text-xs text-muted-foreground">Operational units</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Monthly Payroll</CardTitle>
-            <div className="font-mono font-bold text-muted-foreground">$</div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              ${workers.reduce((acc, w) => acc + w.monthlySalary, 0).toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">Basic salaries only</p>
-          </CardContent>
-        </Card>
-      </div>
-
       <Card>
         <CardHeader>
           <CardTitle>Employee Directory</CardTitle>
           <CardDescription>
-            A list of all employees currently in the system.
+            A list of all employees. Click the edit icon to update salary or profile.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center py-4">
-             <div className="relative w-full max-w-sm">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search employees..." className="pl-8" />
-             </div>
-          </div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[100px]">ID</TableHead>
+                <TableHead className="w-[100px]">Emp No</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead className="text-right">Salary</TableHead>
+                <TableHead>FIN</TableHead>
+                <TableHead className="text-right">Monthly Salary</TableHead>
+                <TableHead className="w-[100px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -253,18 +231,15 @@ export default function Dashboard() {
                   <TableCell className="font-medium">{worker.employeeNo}</TableCell>
                   <TableCell>{worker.fullName}</TableCell>
                   <TableCell>{worker.role}</TableCell>
-                  <TableCell>{worker.department}</TableCell>
-                  <TableCell>{new Date(worker.dateJoined).toLocaleDateString()}</TableCell>
+                  <TableCell>{worker.finNumber}</TableCell>
                   <TableCell className="text-right font-mono">${worker.monthlySalary.toLocaleString()}</TableCell>
-                </TableRow>
-              ))}
-              {workers.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
-                    No workers found. Add one to get started.
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(worker)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
-              )}
+              ))}
             </TableBody>
           </Table>
         </CardContent>
